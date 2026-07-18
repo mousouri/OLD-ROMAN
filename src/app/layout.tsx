@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cinzel, EB_Garamond } from "next/font/google";
 import "./globals.css";
+import VictorianClientLayout from "@/components/victorian/client-layout";
 import { Toaster } from "@/components/ui/toaster";
 
 const cinzel = Cinzel({
@@ -37,9 +38,9 @@ export default function RootLayout({
       <body
         className={`${cinzel.variable} ${ebGaramond.variable} antialiased bg-parchment text-ink`}
       >
-        {children}
+        <VictorianClientLayout>{children}</VictorianClientLayout>
         <Toaster />
       </body>
     </html>
   );
-}/* force */
+}

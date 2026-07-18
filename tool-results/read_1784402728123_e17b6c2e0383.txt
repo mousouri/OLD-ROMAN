@@ -1,0 +1,1156 @@
+     1→"use client";
+     2→
+     3→import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+     4→import { useRef, useState, useEffect, useCallback } from "react";
+     5→import Image from "next/image";
+     6→
+     7→/* ═══════════════════════════════════════════════════
+     8→   ANIMATION VARIANTS
+     9→   ═══════════════════════════════════════════════════ */
+    10→const fadeUp = {
+    11→  hidden: { opacity: 0, y: 40 },
+    12→  visible: (i: number = 0) => ({
+    13→    opacity: 1,
+    14→    y: 0,
+    15→    transition: { duration: 0.8, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] },
+    16→  }),
+    17→};
+    18→
+    19→const scaleIn = {
+    20→  hidden: { opacity: 0, scale: 0.92 },
+    21→  visible: (i: number = 0) => ({
+    22→    opacity: 1,
+    23→    scale: 1,
+    24→    transition: { duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] },
+    25→  }),
+    26→};
+    27→
+    28→const slideInLeft = {
+    29→  hidden: { opacity: 0, x: -60 },
+    30→  visible: {
+    31→    opacity: 1,
+    32→    x: 0,
+    33→    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+    34→  },
+    35→};
+    36→
+    37→const slideInRight = {
+    38→  hidden: { opacity: 0, x: 60 },
+    39→  visible: {
+    40→    opacity: 1,
+    41→    x: 0,
+    42→    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+    43→  },
+    44→};
+    45→
+    46→/* ═══════════════════════════════════════════════════
+    47→   DATA
+    48→   ═══════════════════════════════════════════════════ */
+    49→const navItems = [
+    50→  { label: "Collections", href: "#collections" },
+    51→  { label: "Services", href: "#services" },
+    52→  { label: "Inventory", href: "#inventory" },
+    53→  { label: "Our Story", href: "#story" },
+    54→  { label: "Press", href: "#press" },
+    55→  { label: "Testimonials", href: "#testimonials" },
+    56→  { label: "Visit Us", href: "#visit" },
+    57→  { label: "Contact", href: "#contact" },
+    58→];
+    59→
+    60→const collections = [
+    61→  {
+    62→    title: "Horological Marvels",
+    63→    subtitle: "Timekeeping Instruments",
+    64→    image: "/pocket-watch.png",
+    65→    price: "\u00a3 1,250",
+    66→    provenance: "London & Geneva, 1850\u20131900",
+    67→    description:
+    68→      "Exquisite gold pocket watches from the greatest ateliers of London and Geneva, each a masterwork of mechanical precision and ornamental artistry.",
+    69→    longDescription:
+    70→      "Our horological collection spans five decades of watchmaking excellence, from the early key-wound movements of the 1850s to the sophisticated complications of the fin de si\u00e8cle. Each piece has been meticulously inspected by our in-house horologist, Mr. Thomas Hargreaves, F.B.H.I., and carries a comprehensive certificate of authenticity detailing its movement calibre, case hallmarks, and service history.",
+    71→  },
+    72→  {
+    73→    title: "Bibliophile Treasures",
+    74→    subtitle: "Rare Manuscripts & Tomes",
+    75→    image: "/old-books.png",
+    76→    price: "\u00a3 890",
+    77→    provenance: "British Isles & the Continent",
+    78→    description:
+    79→      "Leather-bound first editions and illuminated manuscripts sourced from private estates across the British Isles and the Continent.",
+    80→    longDescription:
+    81→      "From the illuminated Book of Hours of a Norman abbey to first editions of Dickens, Bront\u00eb, and Tennyson, our bibliophilic treasures represent the pinnacle of the printer\u2019s and binder\u2019s art. Many volumes retain their original tooled-leather bindings by masters such as Zaehnsdorf and Riviere, and several contain fore-edge paintings of extraordinary delicacy.",
+    82→  },
+    83→  {
+    84→    title: "Essence & Floraison",
+    85→    subtitle: "Perfumery & Apothecary",
+    86→    image: "/perfume-bottle.png",
+    87→    price: "\u00a3 475",
+    88→    provenance: "Grasse, Paris & London",
+    89→    description:
+    90→      "Hand-blown crystal flacons filled with bespoke fragrances crafted in the Grasse tradition, adorned with gold filigree and silk cords.",
+    91→    longDescription:
+    92→      "Our perfumery collection celebrates the art of the nose in its most refined Victorian expression. Each flacon is a work of art in its own right \u2014 hand-blown by the glassmakers of Murano, adorned with 18-carat gold filigree, and sealed with our proprietary burgundy wax. The fragrances within have been faithfully reconstructed from original formulae discovered in the archives of Grasse perfumers.",
+    93→  },
+    94→  {
+    95→    title: "The Scribe\u2019s Art",
+    96→    subtitle: "Writing Instruments & Seals",
+    97→    image: "/quill-inkwell.png",
+    98→    price: "\u00a3 340",
+    99→    provenance: "Edinburgh, London & Bath",
+   100→    description:
+   101→      "Quill pens, inkwells of beaten silver, wax seal stamps, and correspondence sets for the discerning letter-writer and collector alike.",
+   102→    longDescription:
+   103→      "In an age before the typewriter claimed dominion over correspondence, the tools of the scribe were objects of great personal significance. Our collection includes silver inkwells by Garrard & Co., mahogany writing slopes fitted with secret compartments, and wax seal stamps bearing the crests of noble families. Each set tells the story of a life lived through the art of letter-writing.",
+   104→  },
+   105→];
+   106→
+   107→const inventory = [
+   108→  { item: "Gold Pocket Watch, Waltham Co.", catalogue: "HW-0041", provenance: "London, 1892", price: "\u00a3 1,250" },
+   109→  { item: "First Edition \u2014 Dickens, Great Expectations", catalogue: "BK-1187", provenance: "Chapman & Hall, 1861", price: "\u00a3 2,800" },
+   110→  { item: "Burgundy Crystal Perfume Flacon", catalogue: "PF-0223", provenance: "Grasse, 1885", price: "\u00a3 475" },
+   111→  { item: "Silver-Thread Quill Pen Set", catalogue: "WR-0089", provenance: "Edinburgh, 1876", price: "\u00a3 340" },
+   112→  { item: "Mahogany Writing Slope", catalogue: "FN-0156", provenance: "Bath, 1880", price: "\u00a3 620" },
+   113→  { item: "Brass Astronomical Telescope", catalogue: "SC-0072", provenance: "Greenwich, 1874", price: "\u00a3 1,950" },
+   114→  { item: "Ivory & Tortoiseshell Chess Set", catalogue: "GM-0334", provenance: "Bombay, 1868", price: "\u00a3 3,400" },
+   115→  { item: "Victorian Mourning Locket, Hairwork", catalogue: "JW-0201", provenance: "York, 1889", price: "\u00a3 285" },
+   116→  { item: "Leather-Bound Botanical Folio", catalogue: "BK-0244", provenance: "Kew, 1871", price: "\u00a3 1,120" },
+   117→  { item: "Silver Candelabra, Pair", catalogue: "FN-0388", provenance: "Sheffield, 1883", price: "\u00a3 2,100" },
+   118→];
+   119→
+   120→const services = [
+   121→  {
+   122→    title: "Commissioned Acquisitions",
+   123→    description: "Our network of agents across Europe, the Orient, and the Americas will search for specific artefacts upon your behalf. Simply provide a description and our curators shall endeavour to procure it.",
+   124→    icon: "\u2726",
+   125→  },
+   126→  {
+   127→    title: "Provenance Research",
+   128→    description: "Every item in our collection is accompanied by a certificate of provenance researched by our team of historians. We trace ownership back through auction records, estate documents, and institutional archives.",
+   129→    icon: "\u2736",
+   130→  },
+   131→  {
+   132→    title: "Conservation & Restoration",
+   133→    description: "Our master craftsmen specialise in the sympathetic restoration of horological, bibliophilic, and decorative arts. We employ only period-appropriate techniques and materials.",
+   134→    icon: "\u2742",
+   135→  },
+   136→  {
+   137→    title: "Private Viewings",
+   138→    description: "Discerning collectors may arrange exclusive viewings in our private salons, where our curators will present selected pieces accompanied by refreshments and detailed commentary.",
+   139→    icon: "\u2740",
+   140→  },
+   141→];
+   142→
+   143→const pressItems = [
+   144→  { publication: "The Times", quote: "Without equal among the emporia of the capital. A treasure-house of the highest order.", date: "14 March 1893" },
+   145→  { publication: "The Illustrated London News", quote: "Hawthorne & Co. have assembled a collection that would grace the walls of any museum in Europe.", date: "7 June 1890" },
+   146→  { publication: "The Gentleman\u2019s Magazine", quote: "The purveyor of choice for those who seek objects of genuine distinction and impeccable provenance.", date: "November 1888" },
+   147→  { publication: "Punch", quote: "If old King Solomon were alive today, he would shop at Hawthorne\u2019s \u2014 and think it a bargain.", date: "22 December 1891" },
+   148→];
+   149→
+   150→const testimonials = [
+   151→  {
+   152→    text: "The pocket watch I acquired from Hawthorne & Co. is nothing short of a mechanical masterpiece. The engraving is exquisite, and the movement keeps perfect time even after all these years. I have entrusted them with my entire collection.",
+   153→    author: "Lord Pemberton-Smythe",
+   154→    title: "Collector, Shropshire",
+   155→  },
+   156→  {
+   157→    text: "I have patronised many purveyors of antiquities, but none compare to the curation and provenance documentation provided by this esteemed establishment. Their attention to detail is truly without parallel in the realm.",
+   158→    author: "Lady Arabella Fortescue",
+   159→    title: "Patron of the Arts, London",
+   160→  },
+   161→  {
+   162→    text: "The presentation of each item is extraordinary. From the wax-sealed catalogue to the hand-illustrated certificates of authenticity, every detail speaks of an unwavering commitment to excellence that is rare in this modern age.",
+   163→    author: "Sir Reginald Ashworth, F.R.S.",
+   164→    title: "Antiquarian Society Fellow",
+   165→  },
+   166→];
+   167→
+   168→const marqueeItems = [
+   169→  "New Arrival: Gold Repeaters by Breguet, c. 1870",
+   170→  "Private Viewing: The Ashworth Collection \u2014 By Appointment",
+   171→  "Catalogue No. 42 Now Available \u2014 Autumn Acquisitions",
+   172→  "Featured: Illuminated Book of Hours, Norman, c. 1450",
+   173→  "Sold: Ivory Chess Set to the Royal Collection",
+   174→  "Restoration Complete: Astronomical Telescope by Cooke",
+   175→  "Coming Soon: Oriental Antiquities Exhibition, December",
+   176→  "New Service: Commissioned Provenance Research Now Available",
+   177→];
+   178→
+   179→/* ═══════════════════════════════════════════════════
+   180→   SECTION WRAPPER
+   181→   ═══════════════════════════════════════════════════ */
+   182→function Section({
+   183→  children,
+   184→  className = "",
+   185→  id,
+   186→}: {
+   187→  children: React.ReactNode;
+   188→  className?: string;
+   189→  id?: string;
+   190→}) {
+   191→  const ref = useRef<HTMLDivElement>(null);
+   192→  return (
+   193→    <motion.section
+   194→      ref={ref}
+   195→      id={id}
+   196→      initial="hidden"
+   197→      whileInView="visible"
+   198→      viewport={{ once: true, amount: 0.1, margin: "-50px" }}
+   199→      className={className}
+   200→    >
+   201→      {children}
+   202→    </motion.section>
+   203→  );
+   204→}
+   205→
+   206→function OrnateRule() {
+   207→  return (
+   208→    <div className="ornate-rule-fancy max-w-sm mx-auto">
+   209→      <span className="text-gold text-sm">\u2767</span>
+   210→    </div>
+   211→  );
+   212→}
+   213→
+   214→function SectionHeader({ label, title }: { label: string; title: string }) {
+   215→  return (
+   216→    <motion.div variants={fadeUp} custom={0} className="text-center mb-10 sm:mb-12">
+   217→      <p className="text-gold font-heading text-[0.65rem] tracking-[0.35em] uppercase mb-2">
+   218→        {label}
+   219→      </p>
+   220→      <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl tracking-[0.06em] text-ink mb-3">
+   221→        {title}
+   222→      </h2>
+   223→      <OrnateRule />
+   224→    </motion.div>
+   225→  );
+   226→}
+   227→
+   228→/* ═══════════════════════════════════════════════════
+   229→   MAIN PAGE
+   230→   ═══════════════════════════════════════════════════ */
+   231→export default function Home() {
+   232→  const heroRef = useRef<HTMLDivElement>(null);
+   233→  const { scrollYProgress } = useScroll({
+   234→    target: heroRef,
+   235→    offset: ["start start", "end start"],
+   236→  });
+   237→  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+   238→  const heroScale = useTransform(scrollYProgress, [0, 0.8], [1, 1.08]);
+   239→
+   240→  /* ─── STATE ─── */
+   241→  const [loading, setLoading] = useState(true);
+   242→  const [loadProgress, setLoadProgress] = useState(0);
+   243→  const [drawerOpen, setDrawerOpen] = useState(false);
+   244→  const [lightboxItem, setLightboxItem] = useState<(typeof collections)[0] | null>(null);
+   245→  const [darkMode, setDarkMode] = useState(false);
+   246→  const [showScrollTop, setShowScrollTop] = useState(false);
+   247→  const [toastVisible, setToastVisible] = useState(false);
+   248→  const [toastMessage, setToastMessage] = useState("");
+   249→  const [cursorParticles, setCursorParticles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+   250→
+   251→  /* ─── LOADING SCREEN ─── */
+   252→  useEffect(() => {
+   253→    const interval = setInterval(() => {
+   254→      setLoadProgress((p) => {
+   255→        if (p >= 100) {
+   256→          clearInterval(interval);
+   257→          setTimeout(() => setLoading(false), 400);
+   258→          return 100;
+   259→        }
+   260→        return p + Math.random() * 25 + 10;
+   261→      });
+   262→    }, 300);
+   263→    return () => clearInterval(interval);
+   264→  }, []);
+   265→
+   266→  /* ─── DARK MODE ─── */
+   267→  useEffect(() => {
+   268→    document.documentElement.classList.toggle("dark", darkMode);
+   269→  }, [darkMode]);
+   270→
+   271→  /* ─── SCROLL TO TOP VISIBILITY ─── */
+   272→  useEffect(() => {
+   273→    const onScroll = () => setShowScrollTop(window.scrollY > 600);
+   274→    window.addEventListener("scroll", onScroll, { passive: true });
+   275→    return () => window.removeEventListener("scroll", onScroll);
+   276→  }, []);
+   277→
+   278→  /* ─── CURSOR TRAIL ─── */
+   279→  const particleId = useRef(0);
+   280→  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+   281→    const id = particleId.current++;
+   282→    setCursorParticles((prev) => [...prev.slice(-8), { id, x: e.clientX, y: e.clientY }]);
+   283→    setTimeout(() => {
+   284→      setCursorParticles((prev) => prev.filter((p) => p.id !== id));
+   285→    }, 800);
+   286→  }, []);
+   287→
+   288→  /* ─── TOAST ─── */
+   289→  const showToast = (msg: string) => {
+   290→    setToastMessage(msg);
+   291→    setToastVisible(true);
+   292→    setTimeout(() => setToastVisible(false), 4000);
+   293→  };
+   294→
+   295→  /* ─── FORM SUBMIT ─── */
+   296→  const handleSubmit = (e: React.FormEvent) => {
+   297→    e.preventDefault();
+   298→    showToast("Your enquiry has been received. A response shall be dispatched within three business days.");
+   299→  };
+   300→
+   301→  /* ─── LOCK BODY SCROLL ─── */
+   302→  useEffect(() => {
+   303→    document.body.style.overflow = drawerOpen || lightboxItem ? "hidden" : "";
+   304→    return () => { document.body.style.overflow = ""; };
+   305→  }, [drawerOpen, lightboxItem]);
+   306→
+   307→  return (
+   308→    <>
+   309→      {/* ═══════ LOADING SCREEN ═══════ */}
+   310→      <AnimatePresence>
+   311→        {loading && (
+   312→          <motion.div
+   313→            key="loader"
+   314→            exit={{ opacity: 0 }}
+   315→            transition={{ duration: 0.8, ease: "easeInOut" }}
+   316→            className="victorian-loader"
+   317→          >
+   318→            <motion.div
+   319→              initial={{ scale: 0, rotate: -180 }}
+   320→              animate={{ scale: 1, rotate: 0 }}
+   321→              transition={{ type: "spring", stiffness: 100, damping: 12, delay: 0.2 }}
+   322→              className="loader-seal"
+   323→            >
+   324→              <div className="text-center leading-tight">
+   325→                <span className="block text-[0.5rem]">HAWTHORNE</span>
+   326→                <span className="block text-[0.55rem] font-bold mt-0.5">&amp; CO.</span>
+   327→              </div>
+   328→            </motion.div>
+   329→            <motion.p
+   330→              initial={{ opacity: 0 }}
+   331→              animate={{ opacity: 1 }}
+   332→              transition={{ delay: 0.6 }}
+   333→              className="loader-text"
+   334→            >
+   335→              Preparing your experience
+   336→            </motion.p>
+   337→            <div className="loader-bar-track">
+   338→              <div
+   339→                className="loader-bar-fill"
+   340→                style={{ width: `${Math.min(loadProgress, 100)}%` }}
+   341→              />
+   342→            </div>
+   343→          </motion.div>
+   344→        )}
+   345→      </AnimatePresence>
+   346→
+   347→      {/* ═══════ CURSOR TRAIL PARTICLES ═══════ */}
+   348→      {cursorParticles.map((p) => (
+   349→        <motion.div
+   350→          key={p.id}
+   351→          className="cursor-particle"
+   352→          initial={{ opacity: 0.7, scale: 1, x: p.x, y: p.y }}
+   353→          animate={{ opacity: 0, scale: 0 }}
+   354→          transition={{ duration: 0.8, ease: "easeOut" }}
+   355→          style={{ left: p.x - 8, top: p.y - 8, width: 16, height: 16, position: "fixed" }}
+   356→        />
+   357→      ))}
+   358→
+   359→      {/* ═══════ MOBILE DRAWER ═══════ */}
+   360→      <AnimatePresence>
+   361→        {drawerOpen && (
+   362→          <>
+   363→            <motion.div
+   364→              initial={{ opacity: 0 }}
+   365→              animate={{ opacity: 1 }}
+   366→              exit={{ opacity: 0 }}
+   367→              className="victorian-drawer-overlay"
+   368→              onClick={() => setDrawerOpen(false)}
+   369→            />
+   370→            <motion.nav
+   371→              initial={{ x: "100%" }}
+   372→              animate={{ x: 0 }}
+   373→              exit={{ x: "100%" }}
+   374→              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+   375→              className="victorian-drawer"
+   376→            >
+   377→              <div className="drawer-header">
+   378→                <p className="font-heading text-[0.6rem] tracking-[0.3em] uppercase text-gold mb-1">Est. 1887</p>
+   379→                <h3 className="font-heading text-base tracking-[0.06em] text-ink">Hawthorne &amp; Co.</h3>
+   380→              </div>
+   381→              {navItems.map((item) => (
+   382→                <a
+   383→                  key={item.href}
+   384→                  href={item.href}
+   385→                  className="drawer-link"
+   386→                  onClick={() => setDrawerOpen(false)}
+   387→                >
+   388→                  {item.label}
+   389→                </a>
+   390→              ))}
+   391→              <div className="p-4 text-center border-t border-gold/20">
+   392→                <button
+   393→                  onClick={() => { setDarkMode(!darkMode); setDrawerOpen(false); }}
+   394→                  className="font-heading text-[0.6rem] tracking-[0.2em] uppercase text-gold hover:text-burgundy transition-colors cursor-pointer bg-transparent border-none"
+   395→                >
+   396→                  {darkMode ? "\u2728 Extinguish Lamplight" : "\u2728 Candlelight Mode"}
+   397→                </button>
+   398→              </div>
+   399→            </motion.nav>
+   400→          </>
+   401→        )}
+   402→      </AnimatePresence>
+   403→
+   404→      {/* ═══════ LIGHTBOX MODAL ═══════ */}
+   405→      <AnimatePresence>
+   406→        {lightboxItem && (
+   407→          <motion.div
+   408→            initial={{ opacity: 0 }}
+   409→            animate={{ opacity: 1 }}
+   410→            exit={{ opacity: 0 }}
+   411→            transition={{ duration: 0.3 }}
+   412→            className="lightbox-overlay"
+   413→            onClick={() => setLightboxItem(null)}
+   414→          >
+   415→            <motion.div
+   416→              initial={{ scale: 0.9, opacity: 0 }}
+   417→              animate={{ scale: 1, opacity: 1 }}
+   418→              exit={{ scale: 0.9, opacity: 0 }}
+   419→              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+   420→              className="lightbox-content"
+   421→              onClick={(e) => e.stopPropagation()}
+   422→            >
+   423→              <button className="lightbox-close" onClick={() => setLightboxItem(null)}>
+   424→                Close
+   425→              </button>
+   426→              <div className="relative aspect-[4/3]">
+   427→                <Image
+   428→                  src={lightboxItem.image}
+   429→                  alt={lightboxItem.title}
+   430→                  fill
+   431→                  className="object-cover"
+   432→                />
+   433→              </div>
+   434→              <div className="p-6 sm:p-8">
+   435→                <p className="font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold mb-1">
+   436→                  {lightboxItem.subtitle}
+   437→                </p>
+   438→                <h3 className="font-heading text-xl sm:text-2xl tracking-[0.06em] text-ink mb-2">
+   439→                  {lightboxItem.title}
+   440→                </h3>
+   441→                <p className="font-body text-xs text-ink-light italic mb-3">
+   442→                  Provenance: {lightboxItem.provenance}
+   443→                </p>
+   444→                <p className="font-body text-sm sm:text-base text-ink-light leading-relaxed mb-4">
+   445→                  {lightboxItem.longDescription}
+   446→                </p>
+   447→                <div className="flex items-center justify-between border-t border-gold/20 pt-3">
+   448→                  <span className="font-heading text-sm tracking-[0.12em] text-burgundy">
+   449→                    {lightboxItem.price}
+   450→                  </span>
+   451→                  <span className="font-heading text-[0.55rem] tracking-[0.2em] uppercase text-gold">
+   452→                    Enquire Now
+   453→                  </span>
+   454→                </div>
+   455→              </div>
+   456→            </motion.div>
+   457→          </motion.div>
+   458→        )}
+   459→      </AnimatePresence>
+   460→
+   461→      {/* ═══════ TOAST NOTIFICATION ═══════ */}
+   462→      <AnimatePresence>
+   463→        {toastVisible && (
+   464→          <motion.div
+   465→            initial={{ opacity: 0, y: 40, x: 40 }}
+   466→            animate={{ opacity: 1, y: 0, x: 0 }}
+   467→            exit={{ opacity: 0, y: 20, x: 40 }}
+   468→            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+   469→            className="victorian-toast"
+   470→          >
+   471→            <p className="font-heading text-[0.6rem] tracking-[0.2em] uppercase text-gold mb-1">
+   472→              Correspondence Received
+   473→            </p>
+   474→            <p className="font-body text-sm text-ink-light leading-relaxed">
+   475→              {toastMessage}
+   476→            </p>
+   477→          </motion.div>
+   478→        )}
+   479→      </AnimatePresence>
+   480→
+   481→      {/* ═══════ SCROLL TO TOP ═══════ */}
+   482→      <AnimatePresence>
+   483→        {showScrollTop && (
+   484→          <motion.button
+   485→            initial={{ opacity: 0, scale: 0.8 }}
+   486→            animate={{ opacity: 1, scale: 1 }}
+   487→            exit={{ opacity: 0, scale: 0.8 }}
+   488→            className="scroll-top-btn"
+   489→            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+   490→            aria-label="Scroll to top"
+   491→          >
+   492→            \u2303
+   493→          </motion.button>
+   494→        )}
+   495→      </AnimatePresence>
+   496→
+   497→      {/* ═══════════════════════════════════════════
+   498→         MAIN PAGE CONTENT
+   499→         ═══════════════════════════════════════════ */}
+   500→      <div
+   501→        className="min-h-screen flex flex-col bg-parchment text-ink"
+   502→        onMouseMove={handleMouseMove}
+   503→      >
+   504→        {/* ─── HEADER / MASTHEAD ─── */}
+   505→        <header className="masthead sticky top-0 z-50">
+   506→          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+   507→            <div className="flex items-center justify-center pt-2 pb-1">
+   508→              <div className="flex-1 h-px bg-gold/50" />
+   509→              <span className="px-3 text-gold text-xs tracking-[0.3em] small-caps">
+   510→                Purveyors of the Finest Curiosities
+   511→              </span>
+   512→              <div className="flex-1 h-px bg-gold/50" />
+   513→            </div>
+   514→
+   515→            <div className="text-center py-3 sm:py-4">
+   516→              <motion.p
+   517→                initial={{ opacity: 0, y: -10 }}
+   518→                animate={{ opacity: 1, y: 0 }}
+   519→                transition={{ duration: 0.6, delay: 0.2 }}
+   520→                className="text-gold font-heading text-[0.6rem] sm:text-xs tracking-[0.35em] uppercase mb-1"
+   521→              >
+   522→                Est. 1887
+   523→              </motion.p>
+   524→              <motion.h1
+   525→                initial={{ opacity: 0, y: -10 }}
+   526→                animate={{ opacity: 1, y: 0 }}
+   527→                transition={{ duration: 0.6, delay: 0.3 }}
+   528→                className="font-heading text-2xl sm:text-4xl lg:text-5xl tracking-[0.08em] text-ink leading-tight"
+   529→              >
+   530→                Hawthorne <span className="text-gold">&amp;</span> Co.
+   531→              </motion.h1>
+   532→              <motion.p
+   533→                initial={{ opacity: 0, y: -10 }}
+   534→                animate={{ opacity: 1, y: 0 }}
+   535→                transition={{ duration: 0.6, delay: 0.4 }}
+   536→                className="font-heading text-[0.55rem] sm:text-[0.7rem] tracking-[0.25em] uppercase text-ink-light mt-1"
+   537→              >
+   538→                Fine Curiosities &amp; Antiquities
+   539→              </motion.p>
+   540→            </div>
+   541→
+   542→            {/* Desktop Nav */}
+   543→            <motion.nav
+   544→              initial={{ opacity: 0 }}
+   545→              animate={{ opacity: 1 }}
+   546→              transition={{ duration: 0.6, delay: 0.6 }}
+   547→              className="hidden lg:flex items-center justify-center gap-5 pb-3"
+   548→            >
+   549→              {navItems.map((item, i) => (
+   550→                <a key={item.href} href={item.href} className="victorian-nav-link">
+   551→                  {i > 0 && <span className="text-gold/40 mx-2 text-xs">\u2767</span>}
+   552→                  {item.label}
+   553→                </a>
+   554→              ))}
+   555→            </motion.nav>
+   556→
+   557→            {/* Mobile: Hamburger + Dark Toggle */}
+   558→            <div className="flex lg:hidden items-center justify-between pb-3">
+   559→              <button
+   560→                onClick={() => setDrawerOpen(true)}
+   561→                className="flex flex-col gap-[5px] p-2 bg-transparent border-none cursor-pointer"
+   562→                aria-label="Open menu"
+   563→              >
+   564→                <span className="hamburger-line" />
+   565→                <span className="hamburger-line" />
+   566→                <span className="hamburger-line" />
+   567→              </button>
+   568→              <button
+   569→                onClick={() => setDarkMode(!darkMode)}
+   570→                className="font-heading text-[0.55rem] tracking-[0.2em] uppercase text-gold bg-transparent border-none cursor-pointer"
+   571→                aria-label="Toggle candlelight mode"
+   572→              >
+   573→                {darkMode ? "\u2728 Lamplight" : "\u2728 Candlelight"}
+   574→              </button>
+   575→            </div>
+   576→          </div>
+   577→        </header>
+   578→
+   579→        <main className="flex-1">
+   580→          {/* ─── HERO ─── */}
+   581→          <div ref={heroRef} className="relative w-full h-[50vh] sm:h-[60vh] lg:h-[70vh] overflow-hidden">
+   582→            <motion.div style={{ opacity: heroOpacity, scale: heroScale }} className="absolute inset-0">
+   583→              <Image src="/victorian-hero.png" alt="The grand interior of Hawthorne & Co." fill className="object-cover object-center" priority />
+   584→              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/30 to-ink/20 vignette" />
+   585→            </motion.div>
+   586→            <div className="relative z-10 h-full flex flex-col items-center justify-end pb-10 sm:pb-14 px-4 text-center">
+   587→              <motion.div
+   588→                initial={{ opacity: 0, y: 30 }}
+   589→                animate={{ opacity: 1, y: 0 }}
+   590→                transition={{ duration: 1, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+   591→              >
+   592→                <p className="text-parchment/80 font-heading text-[0.6rem] sm:text-xs tracking-[0.35em] uppercase mb-3">
+   593→                  Since the Reign of Queen Victoria
+   594→                </p>
+   595→                <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl tracking-[0.06em] text-parchment leading-tight mb-4">
+   596→                  Where History
+   597→                  <br />
+   598→                  <span className="animate-shimmer">Becomes Treasure</span>
+   599→                </h2>
+   600→                <div className="ornate-rule max-w-xs mx-auto mb-6">
+   601→                  <span className="text-lg text-gold/70">\u2766</span>
+   602→                </div>
+   603→                <p className="text-parchment/90 font-body text-base sm:text-lg lg:text-xl max-w-xl mx-auto leading-relaxed italic">
+   604→                  &ldquo;We deal not in mere objects, but in the whispered stories of ages past.&rdquo;
+   605→                </p>
+   606→              </motion.div>
+   607→            </div>
+   608→          </div>
+   609→
+   610→          {/* ─── MARQUEE TICKER ─── */}
+   611→          <div className="border-y border-gold/30 py-3 overflow-hidden bg-burgundy/[0.03]">
+   612→            <div className="marquee-track">
+   613→              {[...marqueeItems, ...marqueeItems].map((item, i) => (
+   614→                <span key={i} className="flex items-center whitespace-nowrap px-6">
+   615→                  <span className="text-gold/60 text-xs mr-2">\u2726</span>
+   616→                  <span className="font-heading text-[0.6rem] tracking-[0.15em] uppercase text-ink-light">
+   617→                    {item}
+   618→                  </span>
+   619→                </span>
+   620→              ))}
+   621→            </div>
+   622→          </div>
+   623→
+   624→          {/* ─── FEATURED COLLECTIONS ─── */}
+   625→          <Section id="collections" className="py-14 sm:py-20">
+   626→            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+   627→              <SectionHeader label="Our Finest Wares" title="Featured Collections" />
+   628→              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+   629→                {collections.map((item, i) => (
+   630→                  <motion.article
+   631→                    key={item.title}
+   632→                    variants={scaleIn}
+   633→                    custom={i}
+   634→                    className="victorian-card overflow-hidden group cursor-pointer"
+   635→                    onClick={() => setLightboxItem(item)}
+   636→                  >
+   637→                    <div className="relative aspect-square overflow-hidden border-b-2 border-gold/30">
+   638→                      <Image src={item.image} alt={item.title} fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+   639→                      <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent" />
+   640→                      <div className="absolute bottom-0 left-0 right-0 p-3">
+   641→                        <p className="font-heading text-[0.55rem] tracking-[0.2em] uppercase text-gold-light">
+   642→                          {item.subtitle}
+   643→                        </p>
+   644→                      </div>
+   645→                    </div>
+   646→                    <div className="p-4">
+   647→                      <h3 className="font-heading text-sm tracking-[0.06em] text-ink mb-2">
+   648→                        {item.title}
+   649→                      </h3>
+   650→                      <p className="font-body text-sm text-ink-light leading-relaxed mb-3 line-clamp-2">
+   651→                        {item.description}
+   652→                      </p>
+   653→                      <div className="flex items-center justify-between border-t border-gold/20 pt-3">
+   654→                        <span className="font-heading text-xs tracking-[0.12em] text-burgundy">
+   655→                          {item.price}
+   656→                        </span>
+   657→                        <span className="font-heading text-[0.5rem] tracking-[0.2em] uppercase text-gold group-hover:text-gold-light transition-colors">
+   658→                          View Details
+   659→                        </span>
+   660→                      </div>
+   661→                    </div>
+   662→                  </motion.article>
+   663→                ))}
+   664→              </div>
+   665→            </div>
+   666→          </Section>
+   667→
+   668→          <div className="max-w-4xl mx-auto px-8">
+   669→            <div className="ornate-rule">
+   670→              <span className="text-gold/50 text-xs">\u2766</span>
+   671→              <span className="text-gold text-lg">\u2767</span>
+   672→              <span className="text-gold/50 text-xs">\u2766</span>
+   673→            </div>
+   674→          </div>
+   675→
+   676→          {/* ─── SERVICES ─── */}
+   677→          <Section id="services" className="py-14 sm:py-20">
+   678→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   679→              <SectionHeader label="What We Offer" title="Our Services" />
+   680→              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+   681→                {services.map((svc, i) => (
+   682→                  <motion.div
+   683→                    key={svc.title}
+   684→                    variants={fadeUp}
+   685→                    custom={i}
+   686→                    className="victorian-card p-6 sm:p-8"
+   687→                  >
+   688→                    <span className="text-3xl text-gold/50 block mb-3">{svc.icon}</span>
+   689→                    <h3 className="font-heading text-sm sm:text-base tracking-[0.06em] text-ink mb-3">
+   690→                      {svc.title}
+   691→                    </h3>
+   692→                    <p className="font-body text-sm text-ink-light leading-relaxed">
+   693→                      {svc.description}
+   694→                    </p>
+   695→                  </motion.div>
+   696→                ))}
+   697→              </div>
+   698→            </div>
+   699→          </Section>
+   700→
+   701→          <div className="max-w-4xl mx-auto px-8">
+   702→            <div className="ornate-rule">
+   703→              <span className="text-gold/50 text-xs">\u2766</span>
+   704→              <span className="text-gold text-lg">\u2767</span>
+   705→              <span className="text-gold/50 text-xs">\u2766</span>
+   706→            </div>
+   707→          </div>
+   708→
+   709→          {/* ─── INVENTORY LEDGER ─── */}
+   710→          <Section id="inventory" className="py-14 sm:py-20">
+   711→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   712→              <SectionHeader label="Current Catalogue" title="Inventory Ledger" />
+   713→              <motion.div variants={fadeUp} custom={1} className="border-double-ornate overflow-hidden">
+   714→                <div className="overflow-x-auto">
+   715→                  <table className="ledger-table">
+   716→                    <thead>
+   717→                      <tr>
+   718→                        <th>Article</th>
+   719→                        <th className="hidden sm:table-cell">Catalogue No.</th>
+   720→                        <th className="hidden md:table-cell">Provenance</th>
+   721→                        <th className="text-right">Price</th>
+   722→                      </tr>
+   723→                    </thead>
+   724→                    <tbody>
+   725→                      {inventory.map((row, i) => (
+   726→                        <motion.tr
+   727→                          key={row.catalogue}
+   728→                          initial={{ opacity: 0, x: -20 }}
+   729→                          whileInView={{ opacity: 1, x: 0 }}
+   730→                          viewport={{ once: true }}
+   731→                          transition={{ duration: 0.5, delay: i * 0.06, ease: "easeOut" }}
+   732→                          className="cursor-pointer"
+   733→                        >
+   734→                          <td className="font-body font-medium">{row.item}</td>
+   735→                          <td className="hidden sm:table-cell text-ink-light font-body italic text-sm">
+   736→                            {row.catalogue}
+   737→                          </td>
+   738→                          <td className="hidden md:table-cell text-ink-light font-body text-sm">
+   739→                            {row.provenance}
+   740→                          </td>
+   741→                          <td className="text-right font-heading text-sm tracking-wide text-burgundy">
+   742→                            {row.price}
+   743→                          </td>
+   744→                        </motion.tr>
+   745→                      ))}
+   746→                    </tbody>
+   747→                  </table>
+   748→                </div>
+   749→              </motion.div>
+   750→            </div>
+   751→          </Section>
+   752→
+   753→          <div className="max-w-4xl mx-auto px-8">
+   754→            <div className="ornate-rule">
+   755→              <span className="text-gold/50 text-xs">\u2766</span>
+   756→              <span className="text-gold text-lg">\u2767</span>
+   757→              <span className="text-gold/50 text-xs">\u2766</span>
+   758→            </div>
+   759→          </div>
+   760→
+   761→          {/* ─── OUR STORY ─── */}
+   762→          <Section id="story" className="py-14 sm:py-20">
+   763→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   764→              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+   765→                <motion.div variants={slideInLeft}>
+   766→                  <p className="text-gold font-heading text-[0.65rem] tracking-[0.35em] uppercase mb-2">Our Heritage</p>
+   767→                  <h2 className="font-heading text-2xl sm:text-3xl tracking-[0.06em] text-ink mb-6">
+   768→                    A Legacy of
+   769→                    <br />
+   770→                    Extraordinary Taste
+   771→                  </h2>
+   772→                  <p className="drop-cap font-body text-base sm:text-lg leading-relaxed text-ink-light mb-5">
+   773→                    Founded in the heart of London during the golden age of the British Empire, Hawthorne &amp; Co. has served as a beacon of refinement for discerning collectors, aristocrats, and connoisseurs of the extraordinary. Our founders, Sir Edmund Hawthorne and his partner Mr. Charles Whitmore, established this emporium upon the principle that every artefact carries within it the soul of its era.
+   774→                  </p>
+   775→                  <p className="font-body text-base sm:text-lg leading-relaxed text-ink-light mb-5">
+   776→                    For over a century, we have travelled the world seeking objects of singular beauty and historical significance. From the clockmaker&apos;s workshops of the Jura to the silk markets of Constantinople, from the private libraries of dissolved monasteries to the estate sales of the landed gentry, our curators leave no stone unturned in pursuit of perfection.
+   777→                  </p>
+   778→                  <p className="font-body text-base sm:text-lg leading-relaxed text-ink-light mb-6">
+   779→                    Today, under the stewardship of the third generation of the Hawthorne family, we continue this noble tradition whilst embracing the conveniences of the modern age. Our commitment to provenance, authenticity, and the highest standards of curation remains unwavering.
+   780→                  </p>
+   781→                  <OrnateRule />
+   782→                  <p className="font-body text-sm italic text-ink-light leading-relaxed mt-4">
+   783→                    &ldquo;We do not merely sell objects; we facilitate the passage of history from one custodian to the next, ensuring these treasures endure for generations yet unborn.&rdquo;
+   784→                  </p>
+   785→                  <p className="font-heading text-[0.65rem] tracking-[0.2em] uppercase text-gold mt-3">
+   786→                    \u2014 Sir Edmund Hawthorne, 1887
+   787→                  </p>
+   788→                </motion.div>
+   789→                <motion.div variants={slideInRight} className="relative">
+   790→                  <div className="ornate-frame p-2">
+   791→                    <span className="corner corner-tl">\u2767</span>
+   792→                    <span className="corner corner-tr">\u2767</span>
+   793→                    <span className="corner corner-bl">\u2767</span>
+   794→                    <span className="corner corner-br">\u2767</span>
+   795→                    <div className="relative aspect-[4/3] overflow-hidden">
+   796→                      <Image src="/quill-inkwell.png" alt="The Scribe&apos;s Collection" fill className="object-cover" />
+   797→                    </div>
+   798→                  </div>
+   799→                  <p className="text-center mt-4 font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
+   800→                    Plate I. \u2014 The Scribe&apos;s Collection
+   801→                  </p>
+   802→                </motion.div>
+   803→              </div>
+   804→            </div>
+   805→          </Section>
+   806→
+   807→          <div className="max-w-4xl mx-auto px-8">
+   808→            <div className="ornate-rule">
+   809→              <span className="text-gold/50 text-xs">\u2766</span>
+   810→              <span className="text-gold text-lg">\u2767</span>
+   811→              <span className="text-gold/50 text-xs">\u2766</span>
+   812→            </div>
+   813→          </div>
+   814→
+   815→          {/* ─── PRESS & ACCLAIM ─── */}
+   816→          <Section id="press" className="py-14 sm:py-20 bg-burgundy/[0.03]">
+   817→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   818→              <SectionHeader label="As Noted In" title="Press &amp; Acclaim" />
+   819→              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+   820→                {pressItems.map((item, i) => (
+   821→                  <motion.blockquote
+   822→                    key={i}
+   823→                    variants={fadeUp}
+   824→                    custom={i}
+   825→                    className="victorian-card p-5 sm:p-6"
+   826→                  >
+   827→                    <p className="font-body text-sm sm:text-base leading-relaxed text-ink-light italic mb-4">
+   828→                      &ldquo;{item.quote}&rdquo;
+   829→                    </p>
+   830→                    <div className="border-t border-gold/20 pt-3 flex items-baseline justify-between">
+   831→                      <p className="font-heading text-xs tracking-[0.08em] text-ink">
+   832→                        {item.publication}
+   833→                      </p>
+   834→                      <p className="font-body text-xs text-ink-light italic">
+   835→                        {item.date}
+   836→                      </p>
+   837→                    </div>
+   838→                  </motion.blockquote>
+   839→                ))}
+   840→              </div>
+   841→            </div>
+   842→          </Section>
+   843→
+   844→          <div className="max-w-4xl mx-auto px-8">
+   845→            <div className="ornate-rule">
+   846→              <span className="text-gold/50 text-xs">\u2766</span>
+   847→              <span className="text-gold text-lg">\u2767</span>
+   848→              <span className="text-gold/50 text-xs">\u2766</span>
+   849→            </div>
+   850→          </div>
+   851→
+   852→          {/* ─── TESTIMONIALS ─── */}
+   853→          <Section id="testimonials" className="py-14 sm:py-20">
+   854→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   855→              <SectionHeader label="Words of Esteem" title="Testimonials" />
+   856→              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+   857→                {testimonials.map((t, i) => (
+   858→                  <motion.blockquote key={i} variants={fadeUp} custom={i} className="victorian-card p-5 sm:p-6 flex flex-col">
+   859→                    <span className="font-heading text-4xl text-gold/40 leading-none mb-3">\u201C</span>
+   860→                    <p className="font-body text-sm sm:text-base leading-relaxed text-ink-light italic flex-1">
+   861→                      {t.text}
+   862→                    </p>
+   863→                    <div className="mt-5 pt-4 border-t border-gold/20">
+   864→                      <p className="font-heading text-xs tracking-[0.08em] text-ink">{t.author}</p>
+   865→                      <p className="font-body text-xs text-ink-light italic mt-0.5">{t.title}</p>
+   866→                    </div>
+   867→                  </motion.blockquote>
+   868→                ))}
+   869→              </div>
+   870→            </div>
+   871→          </Section>
+   872→
+   873→          <div className="max-w-4xl mx-auto px-8">
+   874→            <div className="ornate-rule">
+   875→              <span className="text-gold/50 text-xs">\u2766</span>
+   876→              <span className="text-gold text-lg">\u2767</span>
+   877→              <span className="text-gold/50 text-xs">\u2766</span>
+   878→            </div>
+   879→          </div>
+   880→
+   881→          {/* ─── VISIT US / MAP ─── */}
+   882→          <Section id="visit" className="py-14 sm:py-20">
+   883→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   884→              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+   885→                <motion.div variants={slideInLeft}>
+   886→                  <p className="text-gold font-heading text-[0.65rem] tracking-[0.35em] uppercase mb-2">Find Us</p>
+   887→                  <h2 className="font-heading text-2xl sm:text-3xl tracking-[0.06em] text-ink mb-6">
+   888→                    Visit Our Emporium
+   889→                  </h2>
+   890→                  <div className="space-y-4 font-body text-base text-ink-light leading-relaxed">
+   891→                    <p>
+   892→                      Our premises are situated in the heart of Mayfair, at the corner of Curiosity Lane and Old Burlington Street. The shopfront, with its distinctive green-painted ironwork and gas-lit display windows, has been a landmark of the district since Queen Victoria&apos;s Golden Jubilee.
+   893→                    </p>
+   894→                    <div className="border-double-ornate p-5">
+   895→                      <p className="font-heading text-[0.6rem] tracking-[0.2em] uppercase text-gold mb-2">Address</p>
+   896→                      <p className="font-body text-sm text-ink">
+   897→                        42 Curiosity Lane, Mayfair<br />
+   898→                        London, W1K 3AB, England
+   899→                      </p>
+   900→                    </div>
+   901→                    <div className="border-double-ornate p-5">
+   902→                      <p className="font-heading text-[0.6rem] tracking-[0.2em] uppercase text-gold mb-2">Directions</p>
+   903→                      <p className="font-body text-sm text-ink-light leading-relaxed">
+   904→                        By omnibus: Routes 14, 19, and 38 alight at Grosvenor Square, thence a two-minute walk westward along Curiosity Lane. By railway: Bond Street Station (Central &amp; District Lines) is a five-minute walk north.
+   905→                      </p>
+   906→                    </div>
+   907→                    <div className="border-double-ornate p-5">
+   908→                      <p className="font-heading text-[0.6rem] tracking-[0.2em] uppercase text-gold mb-2">Hours of Business</p>
+   909→                      <p className="font-body text-sm text-ink-light">
+   910→                        Monday through Saturday<br />
+   911→                        10 of the Clock until 6 of the Clock<br />
+   912→                        <span className="italic text-gold-dark">
+   913→                          Closed Sundays &amp; Bank Holidays
+   914→                        </span>
+   915→                      </p>
+   916→                    </div>
+   917→                  </div>
+   918→                </motion.div>
+   919→                <motion.div variants={slideInRight}>
+   920→                  <div className="ornate-frame p-2">
+   921→                    <span className="corner corner-tl">\u2767</span>
+   922→                    <span className="corner corner-tr">\u2767</span>
+   923→                    <span className="corner corner-bl">\u2767</span>
+   924→                    <span className="corner corner-br">\u2767</span>
+   925→                    <div className="relative aspect-[4/3] overflow-hidden">
+   926→                      <Image src="/mayfair-map.png" alt="Map of Mayfair, London, 1887" fill className="object-cover" />
+   927→                    </div>
+   928→                  </div>
+   929→                  <p className="text-center mt-4 font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
+   930→                    Plate II. \u2014 Environs of Our Establishment
+   931→                  </p>
+   932→                </motion.div>
+   933→              </div>
+   934→            </div>
+   935→          </Section>
+   936→
+   937→          <div className="max-w-4xl mx-auto px-8">
+   938→            <div className="ornate-rule">
+   939→              <span className="text-gold/50 text-xs">\u2766</span>
+   940→              <span className="text-gold text-lg">\u2767</span>
+   941→              <span className="text-gold/50 text-xs">\u2766</span>
+   942→            </div>
+   943→          </div>
+   944→
+   945→          {/* ─── TRAVELLING COLLECTION / CTA ─── */}
+   946→          <Section className="py-14 sm:py-20 bg-burgundy/[0.04]">
+   947→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+   948→              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+   949→                <motion.div variants={slideInLeft} className="order-2 lg:order-1">
+   950→                  <div className="ornate-frame p-2">
+   951→                    <span className="corner corner-tl">\u2767</span>
+   952→                    <span className="corner corner-tr">\u2767</span>
+   953→                    <span className="corner corner-bl">\u2767</span>
+   954→                    <span className="corner corner-br">\u2767</span>
+   955→                    <div className="relative aspect-[4/3] overflow-hidden">
+   956→                      <Image src="/travelling-trunk.png" alt="The Travelling Collection" fill className="object-cover" />
+   957→                    </div>
+   958→                  </div>
+   959→                </motion.div>
+   960→                <motion.div variants={slideInRight} className="order-1 lg:order-2">
+   961→                  <p className="text-gold font-heading text-[0.65rem] tracking-[0.35em] uppercase mb-2">New Service</p>
+   962→                  <h2 className="font-heading text-2xl sm:text-3xl tracking-[0.06em] text-ink mb-4">
+   963→                    The Travelling Collection
+   964→                  </h2>
+   965→                  <p className="drop-cap font-body text-base text-ink-light leading-relaxed mb-4">
+   966→                    For those unable to visit our London emporium, we are pleased to offer The Travelling Collection \u2014 a curated selection of our finest pieces, presented in a bespoke leather trunk and delivered to your residence by our own couriers. Each trunk contains a hand-written catalogue, wax-sealed provenance documents, and a complimentary bottle of our signature bergamot ink.
+   967→                  </p>
+   968→                  <p className="font-body text-sm text-ink-light leading-relaxed mb-6">
+   969→                    The Travelling Collection is available by subscription or as a single commission. Terms and conditions apply. Please direct all enquiries to our correspondence department.
+   970→                  </p>
+   971→                  <motion.a
+   972→                    href="#contact"
+   973→                    whileHover={{ scale: 1.02 }}
+   974→                    whileTap={{ scale: 0.98 }}
+   975→                    className="btn-victorian"
+   976→                  >
+   977→                    Enquire About This Service
+   978→                  </motion.a>
+   979→                </motion.div>
+   980→              </div>
+   981→            </div>
+   982→          </Section>
+   983→
+   984→          <div className="max-w-4xl mx-auto px-8">
+   985→            <div className="ornate-rule">
+   986→              <span className="text-gold/50 text-xs">\u2766</span>
+   987→              <span className="text-gold text-lg">\u2767</span>
+   988→              <span className="text-gold/50 text-xs">\u2766</span>
+   989→            </div>
+   990→          </div>
+   991→
+   992→          {/* ─── CONTACT ─── */}
+   993→          <Section id="contact" className="py-14 sm:py-20">
+   994→            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+   995→              <SectionHeader label="Correspondence Invited" title="Begin Your Collection" />
+   996→              <motion.p variants={fadeUp} custom={1} className="font-body text-base sm:text-lg leading-relaxed text-ink-light max-w-xl mx-auto mb-8">
+   997→                Whether you seek a particular artefact or wish to commission our curators for a bespoke acquisition, we welcome your enquiry. Correspondence is answered within three business days by post or telegram.
+   998→              </motion.p>
+   999→              <motion.form
+  1000→                variants={fadeUp}
+  1001→                custom={2}
+  1002→                className="border-double-ornate p-6 sm:p-10 text-left"
+  1003→                onSubmit={handleSubmit}
+  1004→              >
+  1005→                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+  1006→                  <div>
+  1007→                    <label className="font-heading text-[0.65rem] tracking-[0.2em] uppercase text-ink-light block mb-2">
+  1008→                      Full Name
+  1009→                    </label>
+  1010→                    <input
+  1011→                      type="text"
+  1012→                      placeholder="Lord Reginald Ashworth"
+  1013→                      className="w-full bg-transparent border border-gold/40 px-3 py-2 font-body text-sm text-ink placeholder:text-ink-light/40 focus:outline-none focus:border-gold transition-colors"
+  1014→                    />
+  1015→                  </div>
+  1016→                  <div>
+  1017→                    <label className="font-heading text-[0.65rem] tracking-[0.2em] uppercase text-ink-light block mb-2">
+  1018→                      Address
+  1019→                    </label>
+  1020→                    <input
+  1021→                      type="text"
+  1022→                      placeholder="12 Belgravia Square, London"
+  1023→                      className="w-full bg-transparent border border-gold/40 px-3 py-2 font-body text-sm text-ink placeholder:text-ink-light/40 focus:outline-none focus:border-gold transition-colors"
+  1024→                    />
+  1025→                  </div>
+  1026→                </div>
+  1027→                <div className="mb-6">
+  1028→                  <label className="font-heading text-[0.65rem] tracking-[0.2em] uppercase text-ink-light block mb-2">
+  1029→                    Nature of Enquiry
+  1030→                  </label>
+  1031→                  <textarea
+  1032→                    rows={4}
+  1033→                    placeholder="I am seeking a gold pocket watch of Swiss manufacture, circa 1880..."
+  1034→                    className="w-full bg-transparent border border-gold/40 px-3 py-2 font-body text-sm text-ink placeholder:text-ink-light/40 focus:outline-none focus:border-gold transition-colors resize-none"
+  1035→                  />
+  1036→                </div>
+  1037→                <div className="text-center">
+  1038→                  <motion.button
+  1039→                    type="submit"
+  1040→                    whileHover={{ scale: 1.02 }}
+  1041→                    whileTap={{ scale: 0.98 }}
+  1042→                    className="btn-victorian btn-victorian-burgundy"
+  1043→                  >
+  1044→                    Dispatch Enquiry
+  1045→                  </motion.button>
+  1046→                </div>
+  1047→              </motion.form>
+  1048→            </div>
+  1049→          </Section>
+  1050→        </main>
+  1051→
+  1052→        {/* ─── FOOTER ─── */}
+  1053→        <footer className="mt-auto border-t border-gold/40 bg-gradient-to-b from-transparent to-burgundy/[0.06]">
+  1054→          {/* Newspaper-style notices */}
+  1055→          <div className="border-b border-gold/20">
+  1056→            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  1057→              <p className="font-heading text-[0.6rem] tracking-[0.3em] uppercase text-gold text-center mb-4">
+  1058→                Advertisements &amp; Notices
+  1059→              </p>
+  1060→              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-body text-xs text-ink-light leading-relaxed">
+  1061→                <div className="border border-gold/15 p-3">
+  1062→                  <p className="font-heading text-[0.55rem] tracking-[0.15em] uppercase text-ink mb-1">
+  1063→                    Wanted
+  1064→                  </p>
+  1065→                  <p className="italic">
+  1066→                    Gentleman of means seeks a Victorian astronomical telescope of brass construction, circa 1870\u20131890. Generous remuneration for the correct instrument.
+  1067→                  </p>
+  1068→                </div>
+  1069→                <div className="border border-gold/15 p-3">
+  1070→                  <p className="font-heading text-[0.55rem] tracking-[0.15em] uppercase text-ink mb-1">
+  1071→                    For Sale
+  1072→                  </p>
+  1073→                  <p className="italic">
+  1074→                    A distinguished private library comprising 340 volumes of 18th and 19th century literature. Catalogues available upon application to the shop.
+  1075→                  </p>
+  1076→                </div>
+  1077→                <div className="border border-gold/15 p-3">
+  1078→                  <p className="font-heading text-[0.55rem] tracking-[0.15em] uppercase text-ink mb-1">
+  1079→                    Announcement
+  1080→                  </p>
+  1081→                  <p className="italic">
+  1082→                    Hawthorne &amp; Co. shall exhibit at the International Antiquarian Fair, Grosvenor Hall, 15\u201318 December 1893. Admission by invitation only.
+  1083→                  </p>
+  1084→                </div>
+  1085→              </div>
+  1086→            </div>
+  1087→          </div>
+  1088→
+  1089→          {/* Main footer content */}
+  1090→          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  1091→            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+  1092→              <div className="text-center md:text-left">
+  1093→                <h3 className="font-heading text-lg tracking-[0.06em] text-ink mb-1">
+  1094→                  Hawthorne <span className="text-gold">&amp;</span> Co.
+  1095→                </h3>
+  1096→                <p className="font-heading text-[0.55rem] tracking-[0.2em] uppercase text-ink-light mb-3">
+  1097→                  Fine Curiosities &amp; Antiquities
+  1098→                </p>
+  1099→                <p className="font-body text-sm text-ink-light leading-relaxed">
+  1100→                  42 Curiosity Lane, Mayfair<br />
+  1101→                  London, W1K 3AB, England
+  1102→                </p>
+  1103→              </div>
+  1104→
+  1105→              <div className="flex flex-col items-center">
+  1106→                <motion.div
+  1107→                  initial={{ scale: 0, rotate: -180 }}
+  1108→                  whileInView={{ scale: 1, rotate: 0 }}
+  1109→                  viewport={{ once: true }}
+  1110→                  transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.2 }}
+  1111→                  className="wax-seal"
+  1112→                >
+  1113→                  <div className="text-center leading-tight">
+  1114→                    <span className="block text-[0.45rem]">HAWTHORNE</span>
+  1115→                    <span className="block text-[0.5rem] font-bold mt-0.5">&amp; CO.</span>
+  1116→                    <span className="block text-[0.4rem] mt-0.5">EST. 1887</span>
+  1117→                  </div>
+  1118→                </motion.div>
+  1119→              </div>
+  1120→
+  1121→              <div className="text-center md:text-right">
+  1122→                <h4 className="font-heading text-[0.65rem] tracking-[0.2em] uppercase text-ink mb-3">
+  1123→                  Telegrams &amp; Correspondence
+  1124→                </h4>
+  1125→                <p className="font-body text-sm text-ink-light leading-relaxed">
+  1126→                  Telegrams: HAWTHORNE LONDON<br />
+  1127→                  Telephone: Mayfair 042<br />
+  1128→                  <span className="italic text-gold-dark">
+  1129→                    Postal enquiries answered within 3 days
+  1130→                  </span>
+  1131→                </p>
+  1132→              </div>
+  1133→            </div>
+  1134→
+  1135→            <div className="mt-8 pt-4 border-t border-gold/20">
+  1136→              <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+  1137→                <p className="font-body text-xs text-ink-light/60 italic">
+  1138→                  All rights reserved. Every artefact sold is accompanied by a certificate of provenance.
+  1139→                </p>
+  1140→                <button
+  1141→                  onClick={() => setDarkMode(!darkMode)}
+  1142→                  className="font-heading text-[0.55rem] tracking-[0.2em] uppercase text-gold/60 hover:text-gold transition-colors cursor-pointer bg-transparent border-none hidden lg:block"
+  1143→                >
+  1144→                  {darkMode ? "\u2728 Extinguish Lamplight" : "\u2728 Candlelight Mode"}
+  1145→                </button>
+  1146→              </div>
+  1147→            </div>
+  1148→          </div>
+  1149→        </footer>
+  1150→      </div>
+  1151→    </>
+  1152→  );
+  1153→}
+  1154→ 
+  1155→ 
+  1156→
