@@ -796,10 +796,8 @@ export default function Home() {
                       <Image src="/quill-inkwell.png" alt="The Scribe&apos;s Collection" fill className="object-cover" />
                     </div>
                   </div>
-                  <p className="text-center mt-4">
-                    <p className="font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
-                      Plate I. \u2014 The Scribe&apos;s Collection
-                    </p>
+                  <p className="text-center mt-4 font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
+                    Plate I. \u2014 The Scribe&apos;s Collection
                   </p>
                 </motion.div>
               </div>
@@ -928,10 +926,8 @@ export default function Home() {
                       <Image src="/mayfair-map.png" alt="Map of Mayfair, London, 1887" fill className="object-cover" />
                     </div>
                   </div>
-                  <p className="text-center mt-4">
-                    <p className="font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
-                      Plate II. \u2014 Environs of Our Establishment
-                    </p>
+                  <p className="text-center mt-4 font-heading text-[0.6rem] tracking-[0.25em] uppercase text-gold/70">
+                    Plate II. \u2014 Environs of Our Establishment
                   </p>
                 </motion.div>
               </div>
