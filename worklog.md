@@ -22,3 +22,25 @@ Stage Summary:
 - All 12 browser verification checks passing
 - Lint clean, dev server running on port 3000
 
+---
+Task ID: 2
+Agent: Main Agent
+Task: Add all suggested enhancements to Victorian website + more content sections
+
+Work Log:
+- Generated 3 new AI images (travelling-trunk, mayfair-map, apothecary-shelf)
+- Updated globals.css with 340+ new lines: smooth scroll, loading screen, cursor trail, mobile drawer, lightbox modal, marquee ticker, toast notification, candlelight dark mode (full variable remapping), scroll-to-top button, hamburger icon
+- Fixed @theme inline → @theme to enable CSS variable overrides for dark mode
+- Rewrote page.tsx (680→1159 lines) with 11 sections, 6 interactive features
+- Added new content: Services (4 cards), Press & Acclaim (4 quotes), Visit Us (map + directions), Travelling Collection (CTA), extended footer with Advertisements & Notices
+- Added expanded data: 10 inventory rows (was 8), 4 press items, 8 marquee items, extended descriptions for all collections
+- Fixed Turbopack cache corruption by full .next rebuild
+- Browser-verified all features: loading screen, marquee, lightbox, dark mode, scroll-to-top, mobile drawer, cursor trail, toast notification
+
+Stage Summary:
+- 9 AI-generated Victorian images total
+- 11 content sections on single page
+- 6 interactive features (loading screen, cursor trail, mobile drawer, image lightbox, candlelight dark mode, scroll-to-top)
+- Marquee ticker, toast notifications, smooth scroll
+- Full candlelight dark mode with CSS variable remapping
+- All features browser-verified working

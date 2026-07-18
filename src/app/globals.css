@@ -1,8 +1,13 @@
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
 
+/* ─── SMOOTH SCROLL ─── */
+html {
+  scroll-behavior: smooth;
+}
+
 /* ─── VICTORIAN THEME TOKENS ─── */
-@theme inline {
+@theme {
   --color-parchment: #f4ecd8;
   --color-parchment-deep: #e8dcc4;
   --color-burgundy: #5c1f2e;
@@ -469,4 +474,361 @@ h1, h2, h3, h4, h5, h6,
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: shimmer 4s ease-in-out infinite;
+}
+
+/* ─── LOADING SCREEN ─── */
+.victorian-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--parchment);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.victorian-loader .loader-seal {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8b3040, #5c1f2e 50%, #3d1520);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-light);
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+  font-size: 0.6rem;
+  text-align: center;
+  letter-spacing: 0.05em;
+  box-shadow:
+    3px 4px 12px rgba(43, 32, 24, 0.5),
+    inset 0 -3px 6px rgba(0,0,0,0.3),
+    inset 0 3px 6px rgba(169, 104, 60, 0.2);
+  border: 2px solid var(--burgundy-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.victorian-loader .loader-seal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(168, 134, 60, 0.3);
+}
+
+.victorian-loader .loader-text {
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+}
+
+.victorian-loader .loader-bar-track {
+  width: 200px;
+  height: 2px;
+  background: var(--parchment-deep);
+  position: relative;
+  overflow: hidden;
+}
+
+.victorian-loader .loader-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ─── CURSOR TRAIL ─── */
+.cursor-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 134, 60, 0.6), transparent 70%);
+  mix-blend-mode: multiply;
+}
+
+/* ─── MOBILE DRAWER ─── */
+.victorian-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(43, 32, 24, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.victorian-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 85vw;
+  z-index: 9001;
+  background: var(--parchment);
+  border-left: 3px double var(--gold);
+  box-shadow: -8px 0 30px rgba(43, 32, 24, 0.2);
+  overflow-y: auto;
+}
+
+.victorian-drawer .drawer-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--gold);
+  text-align: center;
+  background: linear-gradient(180deg, rgba(92, 31, 46, 0.08) 0%, transparent 100%);
+}
+
+.victorian-drawer .drawer-link {
+  display: block;
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(168, 134, 60, 0.2);
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.victorian-drawer .drawer-link:hover {
+  background: rgba(168, 134, 60, 0.1);
+  color: var(--burgundy);
+  padding-left: 2rem;
+}
+
+/* ─── LIGHTBOX MODAL ─── */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(43, 32, 24, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.lightbox-content {
+  max-width: 900px;
+  width: 100%;
+  border: 3px double var(--gold);
+  background: var(--parchment);
+  position: relative;
+  overflow: hidden;
+}
+
+.lightbox-content::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--gold);
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 10;
+  font-family: var(--font-cinzel), 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--gold);
+  background: rgba(244, 236, 216, 0.9);
+  transition: all 0.3s ease;
+}
+
+.lightbox-close:hover {
+  background: var(--burgundy);
+  color: var(--parchment);
+  border-color: var(--burgundy);
+}
+
+/* ─── MARQUEE TICKER ─── */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 60s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ─── TOAST NOTIFICATION ─── */
+.victorian-toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 9600;
+  border: 2px double var(--gold);
+  background: var(--parchment);
+  padding: 1rem 1.5rem;
+  max-width: 360px;
+  box-shadow: 0 8px 30px rgba(43, 32, 24, 0.25);
+}
+
+.victorian-toast::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(168, 134, 60, 0.25);
+  pointer-events: none;
+}
+
+/* ─── CANDLELIGHT DARK MODE ─── */
+.dark {
+  --parchment: #1a1612;
+  --parchment-deep: #141110;
+  --ink: #e8dcc4;
+  --ink-light: #c9b99a;
+  --gold: #c9a962;
+  --gold-light: #ddc07a;
+  --gold-dark: #a8863c;
+  --burgundy: #8b3040;
+  --burgundy-light: #a8404f;
+  --burgundy-dark: #5c1f2e;
+  --background: #1a1612;
+  --foreground: #e8dcc4;
+  --card: #1e1a15;
+  --card-foreground: #e8dcc4;
+  --primary: #8b3040;
+  --primary-foreground: #e8dcc4;
+  --secondary: #c9a962;
+  --secondary-foreground: #1a1612;
+  --muted: #252019;
+  --muted-foreground: #a09070;
+  --border: rgba(201, 169, 98, 0.35);
+  --input: rgba(201, 169, 98, 0.35);
+  --color-parchment: #1a1612;
+  --color-parchment-deep: #141110;
+  --color-ink: #e8dcc4;
+  --color-ink-light: #c9b99a;
+  --color-burgundy: #8b3040;
+  --color-burgundy-light: #a8404f;
+  --color-burgundy-dark: #5c1f2e;
+  --color-gold: #c9a962;
+  --color-gold-light: #ddc07a;
+  --color-gold-dark: #a8863c;
+  --color-background: #1a1612;
+  --color-foreground: #e8dcc4;
+  --color-card: #1e1a15;
+  --color-card-foreground: #e8dcc4;
+  --color-primary: #8b3040;
+  --color-primary-foreground: #e8dcc4;
+  --color-secondary: #c9a962;
+  --color-secondary-foreground: #1a1612;
+  --color-muted: #252019;
+  --color-muted-foreground: #a09070;
+  --color-border: rgba(201, 169, 98, 0.35);
+  --color-input: rgba(201, 169, 98, 0.35);
+}
+
+.dark body::before {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(201, 169, 98, 0.008) 2px,
+      rgba(201, 169, 98, 0.008) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(201, 169, 98, 0.006) 2px,
+      rgba(201, 169, 98, 0.006) 4px
+    );
+}
+
+.dark .victorian-card {
+  background: linear-gradient(180deg, rgba(30, 26, 21, 0.95) 0%, rgba(20, 17, 16, 0.95) 100%);
+}
+
+.dark .masthead {
+  background:
+    linear-gradient(180deg, rgba(139, 48, 64, 0.1) 0%, transparent 100%),
+    linear-gradient(90deg, #1a1612 0%, #141110 50%, #1a1612 100%);
+}
+
+.dark .ledger-table tbody tr:nth-child(even) {
+  background: rgba(139, 48, 64, 0.08);
+}
+
+.dark .ledger-table tbody tr:hover {
+  background: rgba(201, 169, 98, 0.08);
+}
+
+.dark ::selection {
+  background: rgba(201, 169, 98, 0.3);
+  color: #e8dcc4;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #141110;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--gold-dark);
+  border-color: #141110;
+}
+
+/* ─── SCROLL TO TOP ─── */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 2rem;
+  left: 2rem;
+  z-index: 8000;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--gold);
+  background: rgba(244, 236, 216, 0.95);
+  color: var(--gold);
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  line-height: 1;
+}
+
+.dark .scroll-top-btn {
+  background: rgba(26, 22, 18, 0.95);
+}
+
+.scroll-top-btn:hover {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--parchment);
+}
+
+/* ─── HAMBURGER ICON ─── */
+.hamburger-line {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: all 0.3s ease;
+}
+
+.dark .hamburger-line {
+  background: var(--ink);
 }
